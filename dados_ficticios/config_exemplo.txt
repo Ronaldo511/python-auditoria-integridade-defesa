@@ -1,0 +1,2 @@
+﻿USUARIO_TESTE=aluno_lab
+AMBIENTE=laboratorio_isolado

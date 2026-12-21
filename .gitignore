@@ -1,0 +1,16 @@
+# Logs locais gerados durante testes
+*.log
+baseline_hashes.json
+
+# Cache Python
+__pycache__/
+*.py[cod]
+
+# Segredos reais (nunca versionar)
+.env
+*.pem
+*.key
+
+# Arquivos do sistema
+.DS_Store
+Thumbs.db
