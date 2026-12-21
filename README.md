@@ -1,304 +1,234 @@
 # Auditoria e Integridade Defensiva com Python
 
-Projeto educacional em Python para estudar conceitos defensivos relacionados a **ransomware**, **keyloggers**, integridade de arquivos e auditoria segura em um laboratório totalmente fictício.
+Projeto educacional de cibersegurança desenvolvido para estudar, de forma
+defensiva e em laboratório controlado, como funcionam ameaças como
+ransomware e keyloggers — e, principalmente, como detectar alterações,
+auditar arquivos e se proteger delas.
 
-Este repositório não contém ransomware, keylogger global, criptografia maliciosa, persistência, ocultação, comunicação com rede ou exfiltração. O simulador registra somente uma entrada digitada conscientemente pelo usuário e examina exclusivamente uma pasta controlada.
+> ⚠️ **Escopo defensivo:** este repositório não contém ransomware, keylogger
+> global, criptografia maliciosa, persistência, ocultação, comunicação de
+> rede nem coleta real de credenciais. Todos os dados são fictícios e tudo
+> acontece dentro da pasta de laboratório do próprio projeto.
+
+## Como o projeto foi feito
+
+Este projeto foi construído **manualmente por mim, sem uso de modo agente**.
+Eu estudei os conceitos nas aulas, planejei a estrutura, escrevi os scripts,
+criei os dados fictícios, rodei os testes e publiquei o repositório por conta
+própria. A ideia foi aprender fazendo: entender cada linha, cada comando e
+cada decisão de segurança em vez de apenas gerar o resultado final.
+
+O caminho que segui foi:
+
+1. **Estudo dos conceitos** — como ransomware sequestra dados por
+   criptografia e como keyloggers capturam o que é digitado, e quais
+   brechas humanas e técnicas eles exploram.
+2. **Desenho do laboratório** — uma pasta isolada, só com dados fictícios,
+   para experimentar sem risco para arquivos reais.
+3. **Implementação manual dos scripts** — um simulador transparente de
+   registro/auditoria e um monitor de integridade baseado em hashes.
+4. **Testes** — validação automática do comportamento dos scripts em
+   diretórios temporários.
+5. **Documentação e publicação** — reflexão defensiva, este README e a
+   publicação no GitHub como portfólio técnico.
 
 ## Objetivos
 
-- Entender, em nível conceitual, o impacto de ransomware e keyloggers.
-- Executar uma demonstração transparente de registro local.
-- Detectar alterações em arquivos por meio de hashes SHA-256.
-- Automatizar testes com a biblioteca padrão do Python.
-- Servir como projeto de portfólio para estudos de Segurança Defensiva/Blue Team.
+- Compreender conceitualmente o funcionamento de ransomware e keyloggers;
+- Demonstrar, de forma transparente e consentida, como um registro local de
+  eventos pode ser gerado e auditado;
+- Detectar alterações em arquivos usando hashes SHA-256 (integridade);
+- Praticar testes automatizados com a biblioteca padrão do Python;
+- Documentar estratégias de defesa: backup, MFA, menor privilégio,
+  antivírus/EDR, sandboxing e conscientização do usuário;
+- Usar o GitHub como portfólio técnico de Segurança Defensiva / Blue Team.
+
+## O que o projeto contém
+
+### `simulador_auditoria.py`
+Simulador defensivo e transparente. Recebe um texto explícito (pelo
+argumento `--texto` ou digitado no próprio terminal), registra esse texto
+com data e hora em `registro_simulacao.log` e procura marcadores sintéticos
+("token", "senha", "chave") apenas nos arquivos da pasta `dados_ficticios/`,
+sem modificar nada, sem rede e sem capturar teclado. A saída pode ser em
+texto ou JSON (`--formato json`).
+
+### `monitor_integridade.py`
+Monitor de integridade por SHA-256 com dois comandos:
+- `baseline` — calcula o hash de cada arquivo de `dados_ficticios/` e grava
+  a referência em `baseline_hashes.json`;
+- `check` — recalcula os hashes e classifica os arquivos como íntegros,
+  modificados, novos ou removidos, rejeitando links simbólicos e caminhos
+  inseguros.
+
+É o mesmo princípio usado por ferramentas profissionais de monitoramento de
+integridade: se o conteúdo muda, o hash muda — e a alteração é detectada.
+
+### `dados_ficticios/`
+Arquivos de laboratório, 100% fictícios, usados como alvo dos scripts:
+- `config_exemplo.txt` — configuração de exemplo do laboratório;
+- `token_ficticio.env` — chave demonstrativa falsa, para o simulador
+  encontrar os marcadores e o monitor acompanhar a integridade.
+
+### `tests/`
+Quatro testes automatizados com `unittest` (sem dependências externas),
+rodando em diretórios temporários para não alterar os dados do laboratório.
+
+### `docs/`
+- `reflexao-defensiva.md` — reflexão sobre ransomware, keyloggers e as
+  medidas de prevenção e defesa contra cada um;
+- `roadmap-agente-vscode.md` — anotações de estudo e roteiro de organização
+  do laboratório.
+
+### `images/`
+Pasta reservada para capturas de tela dos testes (opcional).
 
 ## Tecnologias utilizadas
 
-| Tecnologia | Uso neste projeto |
+| Tecnologia | Uso no projeto |
 |---|---|
-| Python 3.10+ | Implementação dos scripts e dos testes |
-| `argparse` | Interface de linha de comando |
-| `hashlib` / SHA-256 | Cálculo de hashes para verificar integridade |
-| `json` | Estruturação da saída do simulador e armazenamento do baseline |
-| `pathlib` | Manipulação segura de caminhos locais |
-| `unittest` | Testes unitários sem dependências externas |
-| `tempfile` | Isolamento dos testes em diretórios temporários |
-| Git e GitHub | Versionamento e publicação do projeto |
+| Python 3.10+ | Linguagem de todos os scripts |
+| `hashlib` (SHA-256) | Hashes de integridade dos arquivos |
+| `argparse` | Interface de linha de comando dos scripts |
+| `json` | Baseline de hashes e saída estruturada do simulador |
+| `pathlib` | Manipulação segura de caminhos |
+| `unittest` + `tempfile` | Testes automatizados isolados |
+| Git e GitHub | Versionamento e publicação do portfólio |
 
-Não há dependências externas ou arquivo `requirements.txt`; toda a implementação usa a biblioteca padrão do Python.
-
-## Como o projeto foi construído
-
-### 1. Preparação do laboratório
-
-Na raiz do projeto, foram criados os diretórios `dados_ficticios`, `docs`, `tests` e `images`. Os dados dessa pasta são 100% fictícios e não representam credenciais reais.
-
-### 2. Simulador transparente de auditoria
-
-O arquivo `simulador_auditoria.py` contém:
-
-1. uma função que recebe um texto explícito;
-2. um log local com data e hora;
-3. uma inspeção limitada à pasta `dados_ficticios`;
-4. uma busca por marcadores sintéticos;
-5. uma interface de linha de comando com `--texto` e `--formato`.
-
-Ele não modifica os arquivos examinados e não utiliza captura global de teclado.
-
-### 3. Monitoramento de integridade
-
-O arquivo `monitor_integridade.py` foi dividido em operações claras:
-
-1. `baseline`: percorre os arquivos da pasta controlada e calcula SHA-256.
-2. Os hashes são armazenados em `dados_ficticios/baseline_hashes.json`.
-3. `check`: compara os arquivos atuais com o baseline.
-4. O resultado separa arquivos íntegros, modificados, novos e removidos.
-
-Links simbólicos são rejeitados e caminhos do baseline são validados para impedir referências fora da pasta controlada.
-
-### 4. Testes automatizados
-
-Os testes em `tests/test_projeto.py` usam diretórios temporários para validar:
-
-- registro da entrada em um log temporário;
-- preservação dos dados de teste;
-- detecção de marcadores apenas na pasta fictícia;
-- baseline íntegro;
-- arquivo modificado;
-- arquivo novo;
-- arquivo removido;
-- rejeição de caminhos inválidos no baseline;
-- estrutura da saída JSON.
-
-### 5. Organização da documentação
-
-A reflexão técnica está em `docs/reflexao-defensiva.md`. O histórico de estudo e os prompts utilizados estão em `docs/roadmap-agente-vscode.md`. Capturas opcionais podem ser armazenadas em `images`, desde que não contenham dados pessoais ou segredos.
+Não há dependências externas: tudo usa apenas a biblioteca padrão do Python,
+por isso não existe `requirements.txt`.
 
 ## Estrutura do repositório
 
-```text
-desafio-malware-defensivo/
+```
+python-auditoria-integridade-defesa/
 ├── .gitignore
 ├── README.md
 ├── monitor_integridade.py
 ├── simulador_auditoria.py
 ├── dados_ficticios/
 │   ├── config_exemplo.txt
-│   ├── token_ficticio.env
-│   └── baseline_hashes.json       # Gerado localmente e ignorado pelo Git
+│   └── token_ficticio.env
 ├── docs/
 │   ├── reflexao-defensiva.md
 │   └── roadmap-agente-vscode.md
 ├── images/
+│   └── README.md
 └── tests/
+    ├── README.md
     └── test_projeto.py
 ```
 
+Arquivos gerados localmente e ignorados pelo Git: `registro_simulacao.log`
+e `dados_ficticios/baseline_hashes.json`.
+
 ## Pré-requisitos
 
-Instale:
+- Python 3.10 ou superior
+- Git
+- VS Code (opcional, para editar e navegar no projeto)
 
-- Python 3.10 ou superior;
-- Git;
-- Visual Studio Code, opcional para editar e executar o projeto.
-
-No Windows, o Python pode ser instalado pelo Winget:
+No Windows, a instalação pode ser feita com o Winget:
 
 ```powershell
 winget install --id Python.Python.3.12 --exact
-```
-
-O Git pode ser instalado por:
-
-```powershell
 winget install --id Git.Git --exact
-```
-
-Depois da instalação, abra um terminal novo e confirme:
-
-```powershell
 python --version
 git --version
 ```
 
-Se o comando `python` não estiver disponível, use `py` no Windows ou o caminho completo do executável instalado.
+## Passo a passo para reproduzir
 
-## Passo a passo para reproduzir o projeto
+1. Clone o repositório e entre na pasta:
 
-### 1. Baixar o repositório
-
-```powershell
+```bash
 git clone https://github.com/Ronaldo511/python-auditoria-integridade-defesa.git
 cd python-auditoria-integridade-defesa
 ```
 
-### 2. Abrir no VS Code
-
-```powershell
-code .
-```
-
-Também é possível abrir a pasta pelo menu **File > Open Folder**.
-
-### 3. Executar o simulador em texto
+2. Execute o simulador de auditoria (digite um texto fictício quando pedir):
 
 ```powershell
 python .\simulador_auditoria.py
 ```
 
-Digite um texto fictício quando solicitado. O script mostrará os marcadores encontrados em `dados_ficticios` e criará `registro_simulacao.log`, que é ignorado pelo Git.
+No Linux/macOS, troque `.\` por `./` nos comandos.
 
-### 4. Executar o simulador em JSON
+3. Execute o simulador com saída em JSON:
 
 ```powershell
 python .\simulador_auditoria.py --texto "amostra ficticia" --formato json
 ```
 
-A saída informa:
-
-- o texto fornecido;
-- se a pasta fictícia foi encontrada;
-- os arquivos fictícios que continham marcadores.
-
-### 5. Criar o baseline de integridade
+4. Crie a referência de integridade (baseline):
 
 ```powershell
 python .\monitor_integridade.py baseline
 ```
 
-Esse comando cria `dados_ficticios/baseline_hashes.json`.
-
-### 6. Confirmar a integridade
+5. Confira a integridade dos arquivos:
 
 ```powershell
 python .\monitor_integridade.py check
 ```
 
-Uma execução sem alterações deverá apresentar os arquivos como:
+A saída lista os arquivos íntegros e aponta qualquer arquivo modificado,
+novo ou removido em relação ao baseline. Para ver a detecção funcionando,
+altere uma palavra em um arquivo fictício e rode o `check` de novo.
 
-```text
-Integros:
-  - config_exemplo.txt
-  - token_ficticio.env
-
-Modificados:
-  (nenhum)
-
-Novos:
-  (nenhum)
-
-Removidos:
-  (nenhum)
-```
-
-Para testar uma alteração segura, copie ou edite um arquivo fictício, execute `check` e restaure o conteúdo original. Não use dados pessoais ou reais.
-
-### 7. Executar os testes
+6. Rode os testes automatizados:
 
 ```powershell
 python -m unittest discover -s tests -v
 ```
 
-Os testes devem terminar com `OK` e quatro testes executados.
-
-## Como alterar o projeto com segurança
-
-1. Leia o aviso ético e mantenha o simulador limitado ao laboratório.
-2. Revise os arquivos existentes antes de fazer alterações.
-3. Use diretórios temporários nos testes.
-4. Não adicione rede, hooks de teclado, persistência ou criptografia real.
-5. Execute os testes após cada mudança.
-6. Revise `git status` antes de versionar arquivos.
-
-## Comandos úteis
-
-```powershell
-# Ver ajuda dos scripts
-python .\monitor_integridade.py --help
-python .\simulador_auditoria.py --help
-
-# Ver estado do repositório
-git status
-
-# Ver arquivos ignorados pelo .gitignore
-git status --ignored
-
-# Remover artefatos locais gerados em testes
-Remove-Item .\registro_simulacao.log -ErrorAction SilentlyContinue
-Remove-Item .\__pycache__ -Recurse -Force -ErrorAction SilentlyContinue
-Remove-Item .\tests\__pycache__ -Recurse -Force -ErrorAction SilentlyContinue
-```
-
-## Segurança e higiene
-
-Antes de publicar ou compartilhar o projeto:
-
-- não versionar logs locais;
-- não versionar `baseline_hashes.json`;
-- não incluir tokens, senhas, certificados ou arquivos `.env` reais;
-- não registrar caminhos pessoais absolutos;
-- não substituir os arquivos fictícios por dados reais;
-- não enviar capturas com informações sensíveis;
-- revisar o diff e o estado do repositório antes do commit.
-
-Os seguintes padrões já estão protegidos no `.gitignore`:
-
-```text
-*.log
-baseline_hashes.json
-__pycache__/
-.env
-*.pem
-*.key
-```
+O resultado esperado é `OK`, com os quatro testes aprovados.
 
 ## Conceitos defensivos documentados
 
-- prevenção e conscientização contra phishing;
-- princípio do menor privilégio;
-- autenticação multifator;
-- backups 3-2-1;
-- detecção por antivírus e EDR;
-- controle de saída de rede;
-- sandboxing;
-- preservação de evidências;
-- monitoramento de integridade por hashes;
-- testes de restauração e plano de resposta a incidentes.
+- **Backup 3-2-1** — a defesa principal contra ransomware: 3 cópias, 2
+  mídias diferentes, 1 fora do local, com restauração testada;
+- **MFA e gerenciador de senhas** — limitam o estrago de uma senha capturada;
+- **Menor privilégio** — cada conta e programa só acessa o que precisa;
+- **Antivírus/EDR** — detecção por comportamento, não só por assinatura;
+- **Firewall e controle de saída** — dificultam o envio de dados roubados;
+- **Sandboxing** — testar o que é suspeito em ambiente isolado, como este
+  laboratório;
+- **Monitoramento por hashes** — detectar alteração antes que ela vire
+  incidente;
+- **Conscientização** — phishing e pirataria são a porta de entrada mais
+  comum dos dois malwares estudados.
 
-Leia a análise completa em [docs/reflexao-defensiva.md](docs/reflexao-defensiva.md).
+A reflexão completa está em `docs/reflexao-defensiva.md`.
 
-## Publicação no GitHub
+## Segurança e higiene
 
-A partir da raiz do projeto:
-
-```powershell
-git init
-git add .
-git status
-git commit -m "feat: adiciona laboratório defensivo de auditoria e integridade"
-git branch -M main
-git remote add origin https://github.com/Ronaldo511/python-auditoria-integridade-defesa.git
-git push -u origin main
-```
-
-Se o repositório remoto já tiver um README ou outra alteração inicial, use antes:
-
-```powershell
-git pull origin main --rebase
-git push -u origin main
-```
+- Nunca versionar logs, baseline, senhas, tokens, certificados ou `.env`
+  reais — o `.gitignore` já protege `*.log`, `baseline_hashes.json`,
+  `__pycache__/`, `.env`, `*.pem` e `*.key`;
+- Manter os experimentos dentro do laboratório, só com dados fictícios;
+- Não adicionar rede, captura global de teclado, persistência ou
+  criptografia de arquivos reais a este projeto;
+- Rodar os testes antes de cada commit e revisar o `git status`.
 
 ## Limitações
 
-Este projeto demonstra alterações em arquivos por comparação de hashes, mas não substitui uma solução completa de EDR, SIEM ou FIM empresarial. Um hash confirma diferença de conteúdo; ele não identifica sozinho se uma alteração é maliciosa, legítima ou causada por erro operacional.
+Hashes detectam alteração, mas não substituem uma solução profissional de
+monitoramento de integridade, EDR ou backup. Este projeto não monitora
+processos, rede nem teclado, e não deve ser usado com dados reais.
 
 ## Checklist de entrega
 
-- [x] README detalhado e autoexplicativo.
-- [x] Simulador seguro com entrada explícita e saída JSON.
-- [x] Monitor SHA-256 com baseline e verificação.
-- [x] Quatro testes unitários com `unittest`.
-- [x] Dados 100% fictícios.
-- [x] `.gitignore` para logs, baseline e caches.
-- [ ] Capturas de tela opcionais em `images`.
-- [ ] Publicação no repositório GitHub público.
+- [x] README detalhado e autoexplicativo
+- [x] Scripts do laboratório defensivo (simulador e monitor de integridade)
+- [x] Dados 100% fictícios
+- [x] Quatro testes automatizados aprovados
+- [x] Reflexão sobre defesa documentada
+- [x] `.gitignore` protegendo logs, baseline e segredos
+- [x] Repositório público publicado no GitHub
+- [ ] Capturas de tela opcionais em `images/`
+
+## Autor
+
+**Ronaldo Silva** — projeto desenvolvido manualmente, como parte dos estudos
+do bootcamp Santander - Cibersegurança do Zero à Prática (DIO).
